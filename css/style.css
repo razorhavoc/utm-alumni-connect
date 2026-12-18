@@ -155,6 +155,47 @@ img {
   transform: translateY(-1px);
 }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 0.2rem;
+  min-height: 40px;
+}
+
+.lang-icon {
+  color: var(--utm-gold);
+  margin-left: 0.35rem;
+  margin-right: 0.1rem;
+  flex-shrink: 0;
+}
+
+.lang-btn {
+  background: transparent;
+  color: #f8fafc;
+  border: none;
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  min-height: 32px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.lang-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.lang-btn.active {
+  background: var(--utm-gold);
+  color: var(--utm-maroon-dark);
+}
+
 /* Hero */
 .hero {
   background:
@@ -912,7 +953,12 @@ a:focus-visible {
   }
 
   .btn-nav-cta {
-    width: 100%;
+    flex: 1 1 100%;
+    order: 3;
+  }
+
+  .lang-switch {
+    margin-left: auto;
   }
 
   .hero-actions {

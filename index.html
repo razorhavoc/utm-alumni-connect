@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>UTM Alumni Tracker | Career & Impact Directory</title>
+  <title>UTM Alumni Tracker | Career &amp; Impact Directory</title>
   <!-- Favicon Slot -->
   <link rel="icon" type="image/png" href="assets/favicon.png" />
   <link rel="stylesheet" href="css/style.css" />
@@ -13,26 +13,35 @@
   <header class="navbar">
     <div class="container nav-content">
       <div class="brand">
-        <!-- Logo Slot (falls back to text badge if utm-logo.png is not added yet) -->
+        <!-- Logo Slot (falls back to text badge if logo fails to load) -->
         <img
-          src="assets/utm-logo.png"
+          src="/assets/aistudio/UTM-logo_a15e8303.png"
           alt="UTM Logo"
           class="brand-logo"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';"
         />
         <span class="brand-badge" style="display: none;">UTM</span>
         <div class="brand-text">
-          <h1>Alumni Tracker</h1>
-          <p class="subtitle">Universiti Teknologi Malaysia Graduate Impact Network</p>
+          <h1 data-i18n="brandTitle">Alumni Tracker</h1>
+          <p class="subtitle" data-i18n="brandSubtitle">Universiti Teknologi Malaysia Graduate Impact Network</p>
         </div>
       </div>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#directory" class="nav-link active">Directory</a>
-        <a href="#impact-summary" class="nav-link">Global Impact</a>
-        <button type="button" id="openRegisterNavBtn" class="btn-nav-cta">
+        <a href="#directory" class="nav-link active" data-i18n="navDirectory">Directory</a>
+        <a href="#impact-summary" class="nav-link" data-i18n="navImpact">Global Impact</a>
+        <button type="button" id="openRegisterNavBtn" class="btn-nav-cta" data-i18n="navRegister">
           + Register as Alumni
         </button>
+        <div class="lang-switch" role="group" aria-label="Language switcher">
+          <svg class="lang-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <button type="button" class="lang-btn active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" data-lang="bm" aria-pressed="false">BM</button>
+        </div>
       </nav>
     </div>
   </header>
@@ -42,28 +51,28 @@
     <div class="container">
       <div class="hero-layout">
         <div class="hero-copy">
-          <h2>Discover Where UTM Graduates Lead &amp; Innovate</h2>
-          <p>Search verified alumni across faculties, graduation cohorts, industries, and global hubs to explore career pathways and connect with mentors.</p>
+          <h2 data-i18n="heroTitle">Discover Where UTM Graduates Lead &amp; Innovate</h2>
+          <p data-i18n="heroDescription">Search verified alumni across faculties, graduation cohorts, industries, and global hubs to explore career pathways and connect with mentors.</p>
           <div class="hero-actions">
-            <button type="button" id="openRegisterHeroBtn" class="btn-hero-primary">
+            <button type="button" id="openRegisterHeroBtn" class="btn-hero-primary" data-i18n="heroRegisterBtn">
               + Register as Alumni
             </button>
-            <a href="#directory" class="btn-hero-secondary">Browse Directory</a>
+            <a href="#directory" class="btn-hero-secondary" data-i18n="heroBrowseBtn">Browse Directory</a>
           </div>
         </div>
 
         <div class="stats-grid" aria-label="Alumni Network Statistics">
           <div class="stat-card">
             <span class="stat-number" id="statTotal">0</span>
-            <span class="stat-label">Featured Alumni</span>
+            <span class="stat-label" data-i18n="statTotalLabel">Featured Alumni</span>
           </div>
           <div class="stat-card">
             <span class="stat-number" id="statFaculties">0</span>
-            <span class="stat-label">UTM Faculties</span>
+            <span class="stat-label" data-i18n="statFacultiesLabel">UTM Faculties</span>
           </div>
           <div class="stat-card">
             <span class="stat-number" id="statMentors">0</span>
-            <span class="stat-label">Open to Mentoring</span>
+            <span class="stat-label" data-i18n="statMentorsLabel">Open to Mentoring</span>
           </div>
         </div>
       </div>
@@ -80,11 +89,12 @@
           type="text"
           id="searchInput"
           placeholder="Search by name, role, company, or skill..."
+          data-i18n-placeholder="searchPlaceholder"
           aria-label="Search alumni"
         />
         <label class="checkbox-label">
           <input type="checkbox" id="mentorOnly" />
-          <span>Open to Mentor Only</span>
+          <span data-i18n="mentorOnlyLabel">Open to Mentor Only</span>
         </label>
       </div>
 
@@ -105,14 +115,14 @@
           <option value="">All Graduation Years</option>
         </select>
 
-        <button type="button" id="resetBtn" class="btn-secondary">Reset Filters</button>
+        <button type="button" id="resetBtn" class="btn-secondary" data-i18n="resetFilters">Reset Filters</button>
       </div>
     </section>
 
     <!-- Dynamic Result Feedback Bar -->
     <div class="results-bar">
-      <p id="resultsCount">Loading alumni records...</p>
-      <p class="session-hint">New registrations are live in-memory for this session only.</p>
+      <p id="resultsCount" data-i18n="loadingRecords">Loading alumni records...</p>
+      <p class="session-hint" data-i18n="sessionHint">New registrations are live in-memory for this session only.</p>
     </div>
 
     <!-- Alumni Cards Grid -->
@@ -127,9 +137,9 @@
 
     <!-- Empty State -->
     <div id="emptyState" class="empty-state hidden">
-      <h3>No alumni match your current filters</h3>
-      <p>Try broadening your keyword search or clearing one or more filter dropdowns.</p>
-      <button type="button" id="emptyResetBtn" class="btn-primary">Clear All Filters</button>
+      <h3 data-i18n="emptyTitle">No alumni match your current filters</h3>
+      <p data-i18n="emptyDesc">Try broadening your keyword search or clearing one or more filter dropdowns.</p>
+      <button type="button" id="emptyResetBtn" class="btn-primary" data-i18n="emptyResetBtn">Clear All Filters</button>
     </div>
   </main>
 
@@ -152,8 +162,8 @@
               <span id="regIdPreview" class="badge-id">ID: ALM-016</span>
               <span id="regSeedLabel" class="badge-seed">Initials: UTM</span>
             </div>
-            <h2 id="registerModalTitle">Register as UTM Alumni</h2>
-            <p class="modal-meta">Add your profile to the live directory (resets on page refresh).</p>
+            <h2 id="registerModalTitle" data-i18n="regModalTitle">Register as UTM Alumni</h2>
+            <p class="modal-meta" data-i18n="regModalSubtitle">Add your profile to the live directory (resets on page refresh).</p>
           </div>
         </div>
       </div>
@@ -161,47 +171,50 @@
       <form id="registerForm" class="register-form" novalidate>
         <div class="form-grid">
           <div class="form-field form-field-full">
-            <label for="regName">Full Name <span class="required">*</span></label>
+            <label for="regName"><span data-i18n="regNameLabel">Full Name</span> <span class="required">*</span></label>
             <input
               type="text"
               id="regName"
               name="name"
               placeholder="e.g., Aisyah Binti Rahman"
+              data-i18n-placeholder="regNamePlaceholder"
               autocomplete="name"
               required
             />
           </div>
 
           <div class="form-field">
-            <label for="regFaculty">UTM Faculty <span class="required">*</span></label>
+            <label for="regFaculty"><span data-i18n="regFacultyLabel">UTM Faculty</span> <span class="required">*</span></label>
             <select id="regFaculty" name="faculty" required>
               <option value="">Select Faculty</option>
             </select>
           </div>
 
           <div class="form-field hidden" id="regFacultyOtherWrapper">
-            <label for="regFacultyOther">Specify Faculty <span class="required">*</span></label>
+            <label for="regFacultyOther"><span data-i18n="regFacultyOtherLabel">Specify Faculty</span> <span class="required">*</span></label>
             <input
               type="text"
               id="regFacultyOther"
               name="facultyOther"
               placeholder="Enter your faculty name"
+              data-i18n-placeholder="regFacultyOtherPlaceholder"
             />
           </div>
 
           <div class="form-field">
-            <label for="regProgramme">Academic Programme <span class="required">*</span></label>
+            <label for="regProgramme"><span data-i18n="regProgrammeLabel">Academic Programme</span> <span class="required">*</span></label>
             <input
               type="text"
               id="regProgramme"
               name="programme"
               placeholder="e.g., Bachelor of Computer Science (Software Engineering)"
+              data-i18n-placeholder="regProgrammePlaceholder"
               required
             />
           </div>
 
           <div class="form-field">
-            <label for="regGradYear">Graduation Year <span class="required">*</span></label>
+            <label for="regGradYear"><span data-i18n="regGradYearLabel">Graduation Year</span> <span class="required">*</span></label>
             <input
               type="number"
               id="regGradYear"
@@ -210,88 +223,95 @@
               max="2026"
               step="1"
               placeholder="e.g., 2022"
+              data-i18n-placeholder="regGradYearPlaceholder"
               required
             />
           </div>
 
           <div class="form-field">
-            <label for="regRole">Current Role / Job Title <span class="required">*</span></label>
+            <label for="regRole"><span data-i18n="regRoleLabel">Current Role / Job Title</span> <span class="required">*</span></label>
             <input
               type="text"
               id="regRole"
               name="role"
               placeholder="e.g., Senior Software Engineer"
+              data-i18n-placeholder="regRolePlaceholder"
               required
             />
           </div>
 
           <div class="form-field">
-            <label for="regCompany">Company / Organization <span class="required">*</span></label>
+            <label for="regCompany"><span data-i18n="regCompanyLabel">Company / Organization</span> <span class="required">*</span></label>
             <input
               type="text"
               id="regCompany"
               name="company"
               placeholder="e.g., Grab"
+              data-i18n-placeholder="regCompanyPlaceholder"
               required
             />
           </div>
 
           <div class="form-field">
-            <label for="regIndustry">Industry <span class="required">*</span></label>
+            <label for="regIndustry"><span data-i18n="regIndustryLabel">Industry</span> <span class="required">*</span></label>
             <select id="regIndustry" name="industry" required>
               <option value="">Select Industry</option>
             </select>
           </div>
 
           <div class="form-field hidden" id="regIndustryOtherWrapper">
-            <label for="regIndustryOther">Specify Industry <span class="required">*</span></label>
+            <label for="regIndustryOther"><span data-i18n="regIndustryOtherLabel">Specify Industry</span> <span class="required">*</span></label>
             <input
               type="text"
               id="regIndustryOther"
               name="industryOther"
               placeholder="Enter your industry"
+              data-i18n-placeholder="regIndustryOtherPlaceholder"
             />
           </div>
 
           <div class="form-field">
-            <label for="regLocation">Location (City, Country) <span class="required">*</span></label>
+            <label for="regLocation"><span data-i18n="regLocationLabel">Location (City, Country)</span> <span class="required">*</span></label>
             <input
               type="text"
               id="regLocation"
               name="location"
               placeholder="e.g., Kuala Lumpur, Malaysia"
+              data-i18n-placeholder="regLocationPlaceholder"
               required
             />
           </div>
 
           <div class="form-field form-field-full">
-            <label for="regImpactSummary">Career &amp; Industry Impact Summary <span class="required">*</span></label>
+            <label for="regImpactSummary"><span data-i18n="regImpactLabel">Career &amp; Industry Impact Summary</span> <span class="required">*</span></label>
             <textarea
               id="regImpactSummary"
               name="impactSummary"
               rows="3"
               placeholder="Write a short paragraph summarizing your career impact..."
+              data-i18n-placeholder="regImpactPlaceholder"
               required
             ></textarea>
           </div>
 
           <div class="form-field form-field-full">
-            <label for="regAchievements">Key Achievements &amp; Contributions <span class="required">*</span></label>
+            <label for="regAchievements"><span data-i18n="regAchievementsLabel">Key Achievements &amp; Contributions</span> <span class="required">*</span></label>
             <textarea
               id="regAchievements"
               name="achievements"
               rows="3"
               placeholder="Enter one achievement per line, or separate with commas (e.g., UTM Dean's List, Led national AI rollout)"
+              data-i18n-placeholder="regAchievementsPlaceholder"
               required
             ></textarea>
-            <small class="field-hint">Separate multiple achievements with new lines or commas.</small>
+            <small class="field-hint" data-i18n="regAchievementsHint">Separate multiple achievements with new lines or commas.</small>
           </div>
 
           <div class="form-field form-field-full">
             <div class="toggle-row">
               <div>
-                <span class="toggle-title">Open to Mentoring</span>
-                <p class="field-hint">Allow UTM students and fellow graduates to reach out for mentorship.</p>
+                <span class="toggle-title" data-i18n="regMentorTitle">Open to Mentoring</span>
+                <p class="field-hint" data-i18n="regMentorHint">Allow UTM students and fellow graduates to reach out for mentorship.</p>
               </div>
               <label class="toggle-switch" aria-label="Open to Mentoring">
                 <input type="checkbox" id="regOpenToMentor" name="openToMentor" checked />
@@ -304,8 +324,8 @@
         <p id="regFeedback" class="form-feedback" aria-live="polite"></p>
 
         <div class="form-actions">
-          <button type="button" id="cancelRegisterBtn" class="btn-secondary">Cancel</button>
-          <button type="submit" class="btn-primary">Add Profile to Directory</button>
+          <button type="button" id="cancelRegisterBtn" class="btn-secondary" data-i18n="regCancelBtn">Cancel</button>
+          <button type="submit" class="btn-primary" data-i18n="regSubmitBtn">Add Profile to Directory</button>
         </div>
       </form>
     </div>
@@ -320,7 +340,7 @@
       <div class="modal-header">
         <img id="modalAvatar" src="" alt="Alumnus Avatar" class="avatar-lg" />
         <div class="modal-header-text">
-          <span id="modalMentorBadge" class="badge-mentor">Open to Mentoring</span>
+          <span id="modalMentorBadge" class="badge-mentor" data-i18n="modalMentorBadge">Open to Mentoring</span>
           <h2 id="modalName">Alumnus Name</h2>
           <p id="modalRole" class="modal-role">Role at Company</p>
           <p id="modalMeta" class="modal-meta">Faculty &bull; Class of 2020 &bull; Location</p>
@@ -328,23 +348,23 @@
       </div>
 
       <div class="modal-body">
-        <h3>Career &amp; Industry Impact</h3>
+        <h3 data-i18n="modalImpactHeading">Career &amp; Industry Impact</h3>
         <p id="modalImpact"></p>
 
-        <h3>Key Achievements &amp; UTM Contributions</h3>
+        <h3 data-i18n="modalAchievementsHeading">Key Achievements &amp; UTM Contributions</h3>
         <ul id="modalAchievements" class="achievement-list"></ul>
 
         <!-- Interactive Connection / Mentorship Form -->
         <div class="connect-box">
-          <h3>Connect with <span id="connectTargetName">Alumnus</span></h3>
+          <h3><span data-i18n="connectPrefix">Connect with</span> <span id="connectTargetName">Alumnus</span></h3>
           <form id="connectForm" novalidate>
             <div class="form-row">
-              <input type="text" id="senderName" placeholder="Your Full Name (e.g., Ali Bin Abu)" required />
-              <input type="email" id="senderEmail" placeholder="Your UTM Email (@graduate.utm.my)" required />
+              <input type="text" id="senderName" placeholder="Your Full Name (e.g., Ali Bin Abu)" data-i18n-placeholder="senderNamePlaceholder" required />
+              <input type="email" id="senderEmail" placeholder="Your UTM Email (@graduate.utm.my)" data-i18n-placeholder="senderEmailPlaceholder" required />
             </div>
-            <textarea id="senderMessage" rows="3" placeholder="Briefly state your purpose (e.g., career advice, final-year project insight, guest talk)..." required></textarea>
+            <textarea id="senderMessage" rows="3" placeholder="Briefly state your purpose (e.g., career advice, final-year project insight, guest talk)..." data-i18n-placeholder="senderMessagePlaceholder" required></textarea>
             <p id="formFeedback" class="form-feedback" aria-live="polite"></p>
-            <button type="submit" class="btn-primary">Send Connection Request</button>
+            <button type="submit" class="btn-primary" data-i18n="connectSubmitBtn">Send Connection Request</button>
           </form>
         </div>
       </div>
@@ -353,7 +373,7 @@
 
   <footer class="footer">
     <div class="container">
-      <p>SECV2223 Web Programming &mdash; Case Study 1: UTM Alumni Tracker Prototype (Sample Data Only) | Group 7 [Money Matters] 2026</p>
+      <p data-i18n="footerText">SECV2223 Web Programming &mdash; Case Study 1: UTM Alumni Tracker Prototype (Sample Data Only) | Group 7 [Money Matters] 2026</p>
     </div>
   </footer>
 
