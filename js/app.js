@@ -3,6 +3,8 @@ let currentFilteredList = [];
 const sessionAddedIds = new Set();
 const ITEMS_PER_PAGE = 6;
 let visibleCount = ITEMS_PER_PAGE;
+let currentLang = "en";
+let activeProfileId = null;
 
 const DEFAULT_INDUSTRIES = [
   "Technology",
@@ -11,6 +13,243 @@ const DEFAULT_INDUSTRIES = [
   "Finance",
   "Education"
 ];
+
+const TRANSLATIONS = {
+  en: {
+    pageTitle: "UTM Alumni Tracker | Career & Impact Directory",
+    brandTitle: "Alumni Tracker",
+    brandSubtitle: "Universiti Teknologi Malaysia Graduate Impact Network",
+    navDirectory: "Directory",
+    navImpact: "Global Impact",
+    navRegister: "+ Register as Alumni",
+    heroTitle: "Discover Where UTM Graduates Lead & Innovate",
+    heroDescription:
+      "Search verified alumni across faculties, graduation cohorts, industries, and global hubs to explore career pathways and connect with mentors.",
+    heroRegisterBtn: "+ Register as Alumni",
+    heroBrowseBtn: "Browse Directory",
+    statTotalLabel: "Featured Alumni",
+    statFacultiesLabel: "UTM Faculties",
+    statMentorsLabel: "Open to Mentoring",
+    searchPlaceholder: "Search by name, role, company, or skill...",
+    mentorOnlyLabel: "Open to Mentor Only",
+    allFaculties: "All Faculties",
+    allIndustries: "All Industries",
+    allLocations: "All Locations",
+    allYears: "All Graduation Years",
+    resetFilters: "Reset Filters",
+    loadingRecords: "Loading alumni records...",
+    loadError:
+      "Unable to load alumni.json. Please open this project using a local server.",
+    sessionHint: "New registrations are live in-memory for this session only.",
+    showingZero: (total) => `Showing 0 of ${total} UTM alumni`,
+    showingMatches: (visible, total) =>
+      `Showing ${visible} of ${total} matching UTM alumni`,
+    classOf: (year) => `Class of ${year}`,
+    openToMentorTag: "Open to Mentor",
+    addedSessionTag: "Added This Session",
+    viewProfileBtn: "View Career & Impact",
+    viewMoreBtn: (nextBatch, remaining) =>
+      `View More (${nextBatch} of ${remaining} remaining)`,
+    emptyTitle: "No alumni match your current filters",
+    emptyDesc:
+      "Try broadening your keyword search or clearing one or more filter dropdowns.",
+    emptyResetBtn: "Clear All Filters",
+    regModalTitle: "Register as UTM Alumni",
+    regModalSubtitle:
+      "Add your profile to the live directory (resets on page refresh).",
+    regIdPrefix: "ID",
+    regSeedPrefix: "Initials",
+    regNameLabel: "Full Name",
+    regNamePlaceholder: "e.g., Aisyah Binti Rahman",
+    regFacultyLabel: "UTM Faculty",
+    selectFaculty: "Select Faculty",
+    otherSpecify: "Other (Specify)",
+    regFacultyOtherLabel: "Specify Faculty",
+    regFacultyOtherPlaceholder: "Enter your faculty name",
+    regProgrammeLabel: "Academic Programme",
+    regProgrammePlaceholder:
+      "e.g., Bachelor of Computer Science (Software Engineering)",
+    regGradYearLabel: "Graduation Year",
+    regGradYearPlaceholder: "e.g., 2022",
+    regRoleLabel: "Current Role / Job Title",
+    regRolePlaceholder: "e.g., Senior Software Engineer",
+    regCompanyLabel: "Company / Organization",
+    regCompanyPlaceholder: "e.g., Grab",
+    regIndustryLabel: "Industry",
+    selectIndustry: "Select Industry",
+    regIndustryOtherLabel: "Specify Industry",
+    regIndustryOtherPlaceholder: "Enter your industry",
+    regLocationLabel: "Location (City, Country)",
+    regLocationPlaceholder: "e.g., Kuala Lumpur, Malaysia",
+    regImpactLabel: "Career & Industry Impact Summary",
+    regImpactPlaceholder:
+      "Write a short paragraph summarizing your career impact...",
+    regAchievementsLabel: "Key Achievements & Contributions",
+    regAchievementsPlaceholder:
+      "Enter one achievement per line, or separate with commas (e.g., UTM Dean's List, Led national AI rollout)",
+    regAchievementsHint:
+      "Separate multiple achievements with new lines or commas.",
+    regMentorTitle: "Open to Mentoring",
+    regMentorHint:
+      "Allow UTM students and fellow graduates to reach out for mentorship.",
+    regCancelBtn: "Cancel",
+    regSubmitBtn: "Add Profile to Directory",
+    modalMentorBadge: "Open to Mentoring",
+    modalRoleAt: (role, company) => `${role} at ${company}`,
+    modalImpactHeading: "Career & Industry Impact",
+    modalAchievementsHeading: "Key Achievements & UTM Contributions",
+    connectPrefix: "Connect with",
+    senderNamePlaceholder: "Your Full Name (e.g., Ali Bin Abu)",
+    senderEmailPlaceholder: "Your UTM Email (@graduate.utm.my)",
+    senderMessagePlaceholder:
+      "Briefly state your purpose (e.g., career advice, final-year project insight, guest talk)...",
+    connectSubmitBtn: "Send Connection Request",
+    connectErrEmpty: "Please complete all fields before sending your request.",
+    connectErrEmail: "Please enter a valid email address.",
+    connectSuccess: (target) =>
+      `Request sent! Your message to ${target} has been logged for alumni outreach.`,
+    errName: "Please enter your full name.",
+    errFaculty: "Please select your UTM faculty.",
+    errFacultyOther: "Please specify your faculty name.",
+    errProgramme: "Please enter your academic programme.",
+    errGradYear: "Please enter a valid graduation year between 1975 and 2026.",
+    errRole: "Please enter your current role or job title.",
+    errCompany: "Please enter your company or organization.",
+    errIndustry: "Please select your industry.",
+    errIndustryOther: "Please specify your industry.",
+    errLocation: "Please enter your city and country.",
+    errImpact: "Please provide a short summary of your career impact.",
+    errAchievements:
+      "Please add at least one achievement (separated by new lines or commas).",
+    toastAdded: (name, id) =>
+      `${name} (${id}) added to the live directory for this session.`,
+    footerText:
+      "SECV2223 Web Programming — Case Study 1: UTM Alumni Tracker Prototype (Sample Data Only) | Group 7 [Money Matters] 2026"
+  },
+  bm: {
+    pageTitle: "Penjejak Alumni UTM | Direktori Kerjaya & Impak",
+    brandTitle: "Penjejak Alumni",
+    brandSubtitle:
+      "Rangkaian Impak Graduan Universiti Teknologi Malaysia",
+    navDirectory: "Direktori",
+    navImpact: "Impak Global",
+    navRegister: "+ Daftar sebagai Alumni",
+    heroTitle: "Terokai Di Mana Graduan UTM Memimpin & Berinovasi",
+    heroDescription:
+      "Cari alumni yang disahkan merentasi fakulti, kohort graduasi, industri, dan hab global untuk meneroka laluan kerjaya serta berhubung dengan mentor.",
+    heroRegisterBtn: "+ Daftar sebagai Alumni",
+    heroBrowseBtn: "Layari Direktori",
+    statTotalLabel: "Alumni Pilihan",
+    statFacultiesLabel: "Fakulti UTM",
+    statMentorsLabel: "Sedia Membimbing",
+    searchPlaceholder:
+      "Cari mengikut nama, jawatan, syarikat, atau kemahiran...",
+    mentorOnlyLabel: "Sedia Membimbing Sahaja",
+    allFaculties: "Semua Fakulti",
+    allIndustries: "Semua Industri",
+    allLocations: "Semua Lokasi",
+    allYears: "Semua Tahun Graduasi",
+    resetFilters: "Set Semula Penapis",
+    loadingRecords: "Memuatkan rekod alumni...",
+    loadError:
+      "Tidak dapat memuatkan alumni.json. Sila buka projek ini menggunakan pelayan tempatan.",
+    sessionHint:
+      "Pendaftaran baharu disimpan dalam memori untuk sesi ini sahaja.",
+    showingZero: (total) => `Memaparkan 0 daripada ${total} alumni UTM`,
+    showingMatches: (visible, total) =>
+      `Memaparkan ${visible} daripada ${total} alumni UTM yang sepadan`,
+    classOf: (year) => `Kohort ${year}`,
+    openToMentorTag: "Sedia Membimbing",
+    addedSessionTag: "Ditambah Sesi Ini",
+    viewProfileBtn: "Lihat Kerjaya & Impak",
+    viewMoreBtn: (nextBatch, remaining) =>
+      `Lihat Lagi (${nextBatch} daripada ${remaining} berbaki)`,
+    emptyTitle: "Tiada alumni yang sepadan dengan penapis semasa",
+    emptyDesc:
+      "Cuba luaskan carian kata kunci anda atau kosongkan satu atau lebih penapis.",
+    emptyResetBtn: "Kosongkan Semua Penapis",
+    regModalTitle: "Daftar sebagai Alumni UTM",
+    regModalSubtitle:
+      "Tambah profil anda ke direktori langsung (ditetapkan semula apabila halaman dimuat semula).",
+    regIdPrefix: "ID",
+    regSeedPrefix: "Singkatan",
+    regNameLabel: "Nama Penuh",
+    regNamePlaceholder: "cth., Aisyah Binti Rahman",
+    regFacultyLabel: "Fakulti UTM",
+    selectFaculty: "Pilih Fakulti",
+    otherSpecify: "Lain-lain (Nyatakan)",
+    regFacultyOtherLabel: "Nyatakan Fakulti",
+    regFacultyOtherPlaceholder: "Masukkan nama fakulti anda",
+    regProgrammeLabel: "Program Pengajian",
+    regProgrammePlaceholder:
+      "cth., Sarjana Muda Sains Komputer (Kejuruteraan Perisian)",
+    regGradYearLabel: "Tahun Graduasi",
+    regGradYearPlaceholder: "cth., 2022",
+    regRoleLabel: "Jawatan Semasa",
+    regRolePlaceholder: "cth., Jurutera Perisian Kanan",
+    regCompanyLabel: "Syarikat / Organisasi",
+    regCompanyPlaceholder: "cth., Grab",
+    regIndustryLabel: "Industri",
+    selectIndustry: "Pilih Industri",
+    regIndustryOtherLabel: "Nyatakan Industri",
+    regIndustryOtherPlaceholder: "Masukkan industri anda",
+    regLocationLabel: "Lokasi (Bandar, Negara)",
+    regLocationPlaceholder: "cth., Kuala Lumpur, Malaysia",
+    regImpactLabel: "Ringkasan Impak Kerjaya & Industri",
+    regImpactPlaceholder:
+      "Tulis satu perenggan ringkas mengenai impak kerjaya anda...",
+    regAchievementsLabel: "Pencapaian Utama & Sumbangan",
+    regAchievementsPlaceholder:
+      "Masukkan satu pencapaian setiap baris, atau pisahkan dengan koma (cth., Anugerah Dekan UTM, Mengetuai projek AI nasional)",
+    regAchievementsHint:
+      "Pisahkan beberapa pencapaian dengan baris baharu atau koma.",
+    regMentorTitle: "Sedia Membimbing",
+    regMentorHint:
+      "Benarkan pelajar dan rakan graduan UTM menghubungi anda untuk bimbingan.",
+    regCancelBtn: "Batal",
+    regSubmitBtn: "Tambah Profil ke Direktori",
+    modalMentorBadge: "Sedia Membimbing",
+    modalRoleAt: (role, company) => `${role} di ${company}`,
+    modalImpactHeading: "Impak Kerjaya & Industri",
+    modalAchievementsHeading: "Pencapaian Utama & Sumbangan UTM",
+    connectPrefix: "Berhubung dengan",
+    senderNamePlaceholder: "Nama Penuh Anda (cth., Ali Bin Abu)",
+    senderEmailPlaceholder: "E-mel UTM Anda (@graduate.utm.my)",
+    senderMessagePlaceholder:
+      "Nyatakan tujuan anda secara ringkas (cth., nasihat kerjaya, pandangan projek tahun akhir, jemputan ceramah)...",
+    connectSubmitBtn: "Hantar Permohonan Hubungan",
+    connectErrEmpty:
+      "Sila lengkapkan semua ruangan sebelum menghantar permohonan anda.",
+    connectErrEmail: "Sila masukkan alamat e-mel yang sah.",
+    connectSuccess: (target) =>
+      `Permohonan dihantar! Mesej anda kepada ${target} telah direkodkan untuk hubungan alumni.`,
+    errName: "Sila masukkan nama penuh anda.",
+    errFaculty: "Sila pilih fakulti UTM anda.",
+    errFacultyOther: "Sila nyatakan nama fakulti anda.",
+    errProgramme: "Sila masukkan program pengajian anda.",
+    errGradYear:
+      "Sila masukkan tahun graduasi yang sah antara 1975 dan 2026.",
+    errRole: "Sila masukkan jawatan semasa anda.",
+    errCompany: "Sila masukkan nama syarikat atau organisasi anda.",
+    errIndustry: "Sila pilih industri anda.",
+    errIndustryOther: "Sila nyatakan industri anda.",
+    errLocation: "Sila masukkan bandar dan negara anda.",
+    errImpact: "Sila berikan ringkasan ringkas impak kerjaya anda.",
+    errAchievements:
+      "Sila masukkan sekurang-kurangnya satu pencapaian (dipisahkan dengan baris baharu atau koma).",
+    toastAdded: (name, id) =>
+      `${name} (${id}) telah ditambah ke direktori langsung untuk sesi ini.`,
+    footerText:
+      "SECV2223 Pengaturcaraan Web — Kajian Kes 1: Prototaip Penjejak Alumni UTM (Data Sampel Sahaja) | Kumpulan 7 [Money Matters] 2026"
+  }
+};
+
+function t(key, ...args) {
+  const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.en;
+  const val = dict[key];
+  if (typeof val === "function") return val(...args);
+  return val !== undefined ? val : key;
+}
 
 function escapeHtml(str) {
   return String(str)
@@ -72,6 +311,7 @@ const yearFilter = document.getElementById("yearFilter");
 const mentorOnly = document.getElementById("mentorOnly");
 const resetBtn = document.getElementById("resetBtn");
 const emptyResetBtn = document.getElementById("emptyResetBtn");
+const langButtons = document.querySelectorAll(".lang-btn");
 
 // Profile Modal Elements
 const profileModal = document.getElementById("profileModal");
@@ -112,6 +352,56 @@ const regOpenToMentor = document.getElementById("regOpenToMentor");
 
 let toastTimeoutId = null;
 
+function applyStaticTranslations() {
+  document.documentElement.lang = currentLang === "bm" ? "ms" : "en";
+  document.title = t("pageTitle");
+
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (key) {
+      el.textContent = t(key);
+    }
+  });
+
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    const key = el.getAttribute("data-i18n-placeholder");
+    if (key) {
+      el.setAttribute("placeholder", t(key));
+    }
+  });
+
+  langButtons.forEach((btn) => {
+    const isActive = btn.dataset.lang === currentLang;
+    btn.classList.toggle("active", isActive);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function setLanguage(lang) {
+  if (!TRANSLATIONS[lang] || lang === currentLang) return;
+  currentLang = lang;
+  applyStaticTranslations();
+
+  if (alumniData.length > 0) {
+    populateFilterDropdowns(alumniData);
+    populateRegistrationDropdowns(alumniData);
+    renderAlumniCards();
+  }
+  updateRegisterPreview();
+
+  if (activeProfileId && !profileModal.classList.contains("hidden")) {
+    const activeAlumnus = alumniData.find((a) => a.id === activeProfileId);
+    if (activeAlumnus) {
+      document.getElementById("modalRole").textContent = t(
+        "modalRoleAt",
+        activeAlumnus.role,
+        activeAlumnus.company
+      );
+      document.getElementById("modalMeta").textContent = `${activeAlumnus.faculty} (${activeAlumnus.programme}) • ${t("classOf", activeAlumnus.gradYear)} • ${activeAlumnus.location}`;
+    }
+  }
+}
+
 function showToast(message) {
   if (!sessionToast) return;
   sessionToast.textContent = message;
@@ -132,6 +422,7 @@ function syncBodyScrollLock() {
 
 // 1. Fetch JSON Data on Load into In-Memory Array
 async function initAlumniTracker() {
+  applyStaticTranslations();
   try {
     const response = await fetch("data/alumni.json");
     if (!response.ok) throw new Error("Failed to load alumni.json");
@@ -146,8 +437,7 @@ async function initAlumniTracker() {
     visibleCount = ITEMS_PER_PAGE;
     renderAlumniCards();
   } catch (error) {
-    resultsCount.textContent =
-      "Unable to load alumni.json. Please open this project using a local server.";
+    resultsCount.textContent = t("loadError");
     console.error(error);
   }
 }
@@ -193,22 +483,22 @@ function populateSelectOptions(selectEl, defaultLabel, values, sortFn) {
 function populateFilterDropdowns(data) {
   populateSelectOptions(
     facultyFilter,
-    "All Faculties",
+    t("allFaculties"),
     data.map((a) => a.faculty)
   );
   populateSelectOptions(
     industryFilter,
-    "All Industries",
+    t("allIndustries"),
     data.map((a) => a.industry)
   );
   populateSelectOptions(
     locationFilter,
-    "All Locations",
+    t("allLocations"),
     data.map((a) => a.location)
   );
   populateSelectOptions(
     yearFilter,
-    "All Graduation Years",
+    t("allYears"),
     data.map((a) => a.gradYear.toString()),
     (a, b) => Number(b) - Number(a)
   );
@@ -219,7 +509,7 @@ function populateRegistrationDropdowns(data) {
     a.localeCompare(b)
   );
   const prevFaculty = regFaculty.value;
-  regFaculty.innerHTML = '<option value="">Select Faculty</option>';
+  regFaculty.innerHTML = `<option value="">${escapeHtml(t("selectFaculty"))}</option>`;
   faculties.forEach((faculty) => {
     const option = document.createElement("option");
     option.value = faculty;
@@ -228,7 +518,7 @@ function populateRegistrationDropdowns(data) {
   });
   const otherFacultyOpt = document.createElement("option");
   otherFacultyOpt.value = "Other";
-  otherFacultyOpt.textContent = "Other (Specify)";
+  otherFacultyOpt.textContent = t("otherSpecify");
   regFaculty.appendChild(otherFacultyOpt);
   if (prevFaculty) regFaculty.value = prevFaculty;
 
@@ -236,7 +526,7 @@ function populateRegistrationDropdowns(data) {
     ...new Set([...DEFAULT_INDUSTRIES, ...data.map((a) => a.industry)])
   ].sort((a, b) => a.localeCompare(b));
   const prevIndustry = regIndustry.value;
-  regIndustry.innerHTML = '<option value="">Select Industry</option>';
+  regIndustry.innerHTML = `<option value="">${escapeHtml(t("selectIndustry"))}</option>`;
   industries.forEach((industry) => {
     const option = document.createElement("option");
     option.value = industry;
@@ -245,7 +535,7 @@ function populateRegistrationDropdowns(data) {
   });
   const otherIndustryOpt = document.createElement("option");
   otherIndustryOpt.value = "Other";
-  otherIndustryOpt.textContent = "Other (Specify)";
+  otherIndustryOpt.textContent = t("otherSpecify");
   regIndustry.appendChild(otherIndustryOpt);
   if (prevIndustry) regIndustry.value = prevIndustry;
 }
@@ -256,7 +546,7 @@ function renderAlumniCards() {
   const totalMatches = currentFilteredList.length;
 
   if (totalMatches === 0) {
-    resultsCount.textContent = `Showing 0 of ${alumniData.length} UTM alumni`;
+    resultsCount.textContent = t("showingZero", alumniData.length);
     emptyState.classList.remove("hidden");
     viewMoreContainer.classList.add("hidden");
     return;
@@ -265,7 +555,7 @@ function renderAlumniCards() {
   emptyState.classList.add("hidden");
 
   const visibleItems = currentFilteredList.slice(0, visibleCount);
-  resultsCount.textContent = `Showing ${visibleItems.length} of ${totalMatches} matching UTM alumni`;
+  resultsCount.textContent = t("showingMatches", visibleItems.length, totalMatches);
 
   visibleItems.forEach((alumnus) => {
     const card = document.createElement("article");
@@ -280,6 +570,10 @@ function renderAlumniCards() {
     const safeId = escapeHtml(alumnus.id);
     const safeAvatar = escapeHtml(alumnus.avatar);
     const safeFallback = escapeHtml(getFallbackAvatar(alumnus.name));
+    const safeClassOf = escapeHtml(t("classOf", alumnus.gradYear));
+    const safeMentorTag = escapeHtml(t("openToMentorTag"));
+    const safeSessionTag = escapeHtml(t("addedSessionTag"));
+    const safeViewBtn = escapeHtml(t("viewProfileBtn"));
 
     card.innerHTML = `
       <div>
@@ -298,16 +592,16 @@ function renderAlumniCards() {
 
         <div class="card-tags">
           <span class="tag">${safeFaculty}</span>
-          <span class="tag">Class of ${escapeHtml(alumnus.gradYear)}</span>
+          <span class="tag">${safeClassOf}</span>
           <span class="tag">${safeLocation}</span>
           ${
             alumnus.openToMentor
-              ? '<span class="tag tag-mentor">Open to Mentor</span>'
+              ? `<span class="tag tag-mentor">${safeMentorTag}</span>`
               : ""
           }
           ${
             sessionAddedIds.has(alumnus.id)
-              ? '<span class="tag tag-session">Added This Session</span>'
+              ? `<span class="tag tag-session">${safeSessionTag}</span>`
               : ""
           }
         </div>
@@ -316,7 +610,7 @@ function renderAlumniCards() {
       </div>
 
       <button type="button" class="btn-primary view-profile-btn" data-id="${safeId}">
-        View Career &amp; Impact
+        ${safeViewBtn}
       </button>
     `;
 
@@ -326,7 +620,7 @@ function renderAlumniCards() {
   const remaining = totalMatches - visibleItems.length;
   if (remaining > 0) {
     const nextBatch = Math.min(ITEMS_PER_PAGE, remaining);
-    viewMoreBtn.textContent = `View More (${nextBatch} of ${remaining} remaining)`;
+    viewMoreBtn.textContent = t("viewMoreBtn", nextBatch, remaining);
     viewMoreContainer.classList.remove("hidden");
   } else {
     viewMoreContainer.classList.add("hidden");
@@ -397,6 +691,7 @@ viewMoreBtn.addEventListener("click", () => {
 function openProfileModal(id) {
   const alumnus = alumniData.find((a) => a.id === id);
   if (!alumnus) return;
+  activeProfileId = id;
 
   const modalAvatar = document.getElementById("modalAvatar");
   modalAvatar.src = alumnus.avatar;
@@ -407,8 +702,12 @@ function openProfileModal(id) {
   };
 
   document.getElementById("modalName").textContent = alumnus.name;
-  document.getElementById("modalRole").textContent = `${alumnus.role} at ${alumnus.company}`;
-  document.getElementById("modalMeta").textContent = `${alumnus.faculty} (${alumnus.programme}) • Class of ${alumnus.gradYear} • ${alumnus.location}`;
+  document.getElementById("modalRole").textContent = t(
+    "modalRoleAt",
+    alumnus.role,
+    alumnus.company
+  );
+  document.getElementById("modalMeta").textContent = `${alumnus.faculty} (${alumnus.programme}) • ${t("classOf", alumnus.gradYear)} • ${alumnus.location}`;
   document.getElementById("modalImpact").textContent = alumnus.impactSummary;
   document.getElementById("connectTargetName").textContent = alumnus.name;
 
@@ -432,6 +731,7 @@ function openProfileModal(id) {
 }
 
 function closeProfileModal() {
+  activeProfileId = null;
   profileModal.classList.add("hidden");
   syncBodyScrollLock();
 }
@@ -445,18 +745,18 @@ connectForm.addEventListener("submit", (e) => {
   const target = document.getElementById("connectTargetName").textContent;
 
   if (!name || !email || !message) {
-    formFeedback.textContent = "Please complete all fields before sending your request.";
+    formFeedback.textContent = t("connectErrEmpty");
     formFeedback.className = "form-feedback feedback-error";
     return;
   }
 
   if (!email.includes("@") || !email.includes(".")) {
-    formFeedback.textContent = "Please enter a valid email address.";
+    formFeedback.textContent = t("connectErrEmail");
     formFeedback.className = "form-feedback feedback-error";
     return;
   }
 
-  formFeedback.textContent = `Request sent! Your message to ${target} has been logged for alumni outreach.`;
+  formFeedback.textContent = t("connectSuccess", target);
   formFeedback.className = "form-feedback feedback-success";
   connectForm.reset();
 });
@@ -468,8 +768,8 @@ function updateRegisterPreview() {
   const avatarUrl = getDiceBearAvatarUrl(nameVal);
 
   regAvatarPreview.src = avatarUrl;
-  regSeedLabel.textContent = `Initials: ${initials}`;
-  regIdPreview.textContent = `ID: ${getNextAlumniId()}`;
+  regSeedLabel.textContent = `${t("regSeedPrefix")}: ${initials}`;
+  regIdPreview.textContent = `${t("regIdPrefix")}: ${getNextAlumniId()}`;
 }
 
 function toggleOtherField(selectEl, wrapperEl, inputEl) {
@@ -541,49 +841,40 @@ registerForm.addEventListener("submit", (e) => {
   const openToMentor = regOpenToMentor.checked;
 
   if (!name) {
-    return failRegisterValidation(regName, "Please enter your full name.");
+    return failRegisterValidation(regName, t("errName"));
   }
   if (!selectedFaculty) {
-    return failRegisterValidation(regFaculty, "Please select your UTM faculty.");
+    return failRegisterValidation(regFaculty, t("errFaculty"));
   }
   if (selectedFaculty === "Other" && !customFaculty) {
-    return failRegisterValidation(regFacultyOther, "Please specify your faculty name.");
+    return failRegisterValidation(regFacultyOther, t("errFacultyOther"));
   }
   if (!programme) {
-    return failRegisterValidation(regProgramme, "Please enter your academic programme.");
+    return failRegisterValidation(regProgramme, t("errProgramme"));
   }
   if (!gradYearRaw || !Number.isInteger(gradYear) || gradYear < 1975 || gradYear > 2026) {
-    return failRegisterValidation(
-      regGradYear,
-      "Please enter a valid graduation year between 1975 and 2026."
-    );
+    return failRegisterValidation(regGradYear, t("errGradYear"));
   }
   if (!role) {
-    return failRegisterValidation(regRole, "Please enter your current role or job title.");
+    return failRegisterValidation(regRole, t("errRole"));
   }
   if (!company) {
-    return failRegisterValidation(regCompany, "Please enter your company or organization.");
+    return failRegisterValidation(regCompany, t("errCompany"));
   }
   if (!selectedIndustry) {
-    return failRegisterValidation(regIndustry, "Please select your industry.");
+    return failRegisterValidation(regIndustry, t("errIndustry"));
   }
   if (selectedIndustry === "Other" && !customIndustry) {
-    return failRegisterValidation(regIndustryOther, "Please specify your industry.");
+    return failRegisterValidation(regIndustryOther, t("errIndustryOther"));
   }
   if (!location) {
-    return failRegisterValidation(regLocation, "Please enter your city and country.");
+    return failRegisterValidation(regLocation, t("errLocation"));
   }
   if (!impactSummary) {
-    return failRegisterValidation(
-      regImpactSummary,
-      "Please provide a short summary of your career impact."
-    );
+    return failRegisterValidation(regImpactSummary, t("errImpact"));
   }
   if (achievements.length === 0) {
-    return failRegisterValidation(
-      regAchievements,
-      "Please add at least one achievement (separated by new lines or commas)."
-    );
+    return failRegisterValidation(regAchievements, t("errAchievements"));
   }
 
   const newAlumnus = {
@@ -612,14 +903,16 @@ registerForm.addEventListener("submit", (e) => {
   resetAllFilters();
 
   closeRegisterModal();
-  showToast(
-    `${newAlumnus.name} (${newAlumnus.id}) added to the live directory for this session.`
-  );
+  showToast(t("toastAdded", newAlumnus.name, newAlumnus.id));
 
   document.getElementById("directory").scrollIntoView({ behavior: "smooth" });
 });
 
 // Event Listeners
+langButtons.forEach((btn) => {
+  btn.addEventListener("click", () => setLanguage(btn.dataset.lang));
+});
+
 searchInput.addEventListener("input", applyFilters);
 facultyFilter.addEventListener("change", applyFilters);
 industryFilter.addEventListener("change", applyFilters);
